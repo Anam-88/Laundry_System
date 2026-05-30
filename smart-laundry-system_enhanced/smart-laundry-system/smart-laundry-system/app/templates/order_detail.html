@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="min-h-screen -mx-6 -my-10 px-6 py-10 bg-slate-950 relative overflow-hidden">
+
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.10),transparent_55%)]"></div>
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[900px] bg-cyan-500/10 blur-3xl rounded-full"></div>
+
+  <div class="relative z-10 max-w-2xl mx-auto">
+
+    <div class="glass rounded-2xl p-8 text-slate-100">
+
+      <!-- HEADER -->
+      <h1 class="text-2xl font-bold text-white">
+        Order #{{ order.id }}
+      </h1>
+
+      <p class="text-slate-300 mt-2">
+        {{ order.description }}
+      </p>
+
+      <!-- DETAILS -->
+      <div class="grid grid-cols-2 gap-4 mt-6 text-sm">
+
+        <div>
+          <span class="text-slate-400">Status:</span>
+          <div class="font-semibold
+            {% if order.status == 'DONE' %}text-emerald-300
+            {% elif order.status == 'PENDING_PAYMENT' %}text-amber-300
+            {% elif order.status == 'CANCELLED' %}text-rose-300
+            {% else %}text-white{% endif %}">
+            {{ order.status }}
+          </div>
+        </div>
+
+        <div>
+          <span class="text-slate-400">Total:</span>
+          <div class="text-white font-semibold">
+            R{{ '%.2f' % order.total_price }}
+          </div>
+        </div>
+
+        <div>
+          <span class="text-slate-400">Service:</span>
+          <div class="text-slate-200">{{ order.service_type }}</div>
+        </div>
+
+        <div>
+          <span class="text-slate-400">Package:</span>
+          <div class="text-slate-200">{{ order.package_type }}</div>
+        </div>
+
+        <div>
+          <span class="text-slate-400">Extras:</span>
+          <div class="text-slate-200">{{ order.extras or '-' }}</div>
+        </div>
+
+        <div>
+          <span class="text-slate-400">Payment:</span>
+          <div class="text-slate-200">{{ order.payment_strategy }}</div>
+        </div>
+
+      </div>
+
+      <!-- ACTIONS -->
+      {% if order.status == 'PENDING_PAYMENT' %}
+      <div class="mt-6 flex gap-3">
+
+        <a href="{{ url_for('payments.cancel', order_id=order.id) }}"
+           class="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold hover:bg-rose-500 transition">
+          Cancel Payment
+        </a>
+        {% if order.payment_strategy == "eft" %}
+          <a href="#"
+            class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-500 transition">
+            Verification Pending
+          </a>
+        {%else%}
+          <a href="{{ url_for('payments.success', order_id=order.id) }}"
+            class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-500 transition">
+            Pay
+            </a>
+        {%endif%}
+
+      </div>
+      {% endif %}
+
+      <!-- BACK -->
+      <a href="{{ url_for('main.dashboard') }}"
+         class="mt-6 inline-block text-cyan-400 hover:text-cyan-300 transition">
+        ← Back to dashboard
+      </a>
+
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}

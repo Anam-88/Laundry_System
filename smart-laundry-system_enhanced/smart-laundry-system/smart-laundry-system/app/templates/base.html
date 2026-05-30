@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{% block title %}Smart Laundry - IoT SaaS{% endblock %}</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #020617; /* slate-950 base */
+    color: rgba(248,250,252,1);
+  }
+
+  .display {
+    font-family: 'Sora', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  /* =========================
+     DESIGN TOKENS (FIX)
+  ========================== */
+  :root {
+    --text-primary: rgba(248,250,252,1);   /* slate-50 */
+    --text-secondary: rgba(203,213,225,1); /* slate-300 */
+    --text-muted: rgba(148,163,184,1);     /* slate-400 */
+    --text-faint: rgba(100,116,139,1);     /* slate-500 */
+  }
+
+  .text-primary { color: var(--text-primary); }
+  .text-secondary { color: var(--text-secondary); }
+  .text-muted { color: var(--text-muted); }
+  .text-faint { color: var(--text-faint); }
+
+  /* =========================
+     GLASS SYSTEM (FIXED)
+  ========================== */
+  .glass {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .glass-strong {
+    background: rgba(255,255,255,0.09);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+
+  /* =========================
+     BUTTONS
+  ========================== */
+  .btn-primary {
+    background: linear-gradient(120deg,#6366f1,#06b6d4);
+    color: white;
+    box-shadow: 0 10px 30px -10px rgba(99,102,241,.6);
+  }
+
+  /* =========================
+     BACKGROUND SYSTEM
+  ========================== */
+  .bg-saas {
+    background: radial-gradient(circle at top, rgba(56,189,248,0.10), transparent 60%);
+  }
+</style>
+</head>
+
+<body class="min-h-screen overflow-x-hidden">
+
+<!-- GLOBAL BACKGROUND -->
+<div class="fixed inset-0 -z-10 bg-slate-950">
+  <div class="absolute inset-0 bg-saas"></div>
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[900px] bg-cyan-500/10 blur-3xl rounded-full"></div>
+</div>
+
+<!-- NAVBAR -->
+{% if not hide_chrome %}
+<nav class="sticky top-0 z-50 glass border-b border-white/10">
+  <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+
+    <a href="{{ url_for('main.landing') }}" class="display text-lg font-bold text-white">
+      SmartLaundry
+    </a>
+
+    <div class="flex items-center gap-4 text-sm text-secondary">
+
+      {% if current_user.is_authenticated %}
+        
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('admin.dashboard') }}" class="hover:text-white">Admin</a>
+        {%else%}
+          <a href="{{ url_for('main.dashboard') }}" class="hover:text-white">Dashboard</a>
+        <a href="{{ url_for('orders.new_order') }}" class="hover:text-white">New Order</a>
+        {% endif %}
+
+       
+
+        <a href="{{ url_for('auth.logout') }}" class="px-3 py-1 rounded bg-slate-800 text-white">
+          Logout
+        </a>
+
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn-primary px-3 py-1 rounded">
+          Sign up
+        </a>
+      {% endif %}
+
+    </div>
+
+  </div>
+</nav>
+{% endif %}
+
+<!-- MAIN CONTENT -->
+<main class="{% if not hide_chrome %}min-h-[calc(100vh-64px)]{% else %}min-h-screen{% endif %}">
+  
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="max-w-6xl mx-auto px-6 mt-4">
+        <div class="glass p-3 rounded-xl text-sm
+          {% if cat=='error' %}text-red-300{% else %}text-emerald-300{% endif %}">
+          {{ msg }}
+        </div>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+{% if not hide_chrome %}
+<footer class="text-center text-xs text-faint py-10">
+  Smart Laundry IoT SaaS
+</footer>
+{% endif %}
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

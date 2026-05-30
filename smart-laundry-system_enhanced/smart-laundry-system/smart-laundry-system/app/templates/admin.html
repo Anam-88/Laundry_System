@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <h1 class="display text-3xl font-extrabold">Admin Console</h1>
+    <p class="text-slate-500 text-sm">Operations, payments, devices & event tape.</p>
+  </div>
+  <span class="text-xs px-3 py-1 rounded-full bg-indigo-100 text-indigo-700">Signed in as {{ current_user.email }}</span>
+</div>
+
+<!-- KPIs -->
+<div class="grid md:grid-cols-4 gap-4 mb-8">
+  {% for label, value, color in [
+    ('Users', users|length, 'from-indigo-500 to-cyan-400'),
+    ('Orders', orders|length, 'from-emerald-500 to-teal-400'),
+    ('Revenue (paid)', 'R%.2f' % revenue, 'from-amber-500 to-orange-400'),
+    ('Pending EFT', pending_eft|length, 'from-rose-500 to-pink-400'),
+  ] %}
+    <div class="glass rounded-2xl p-5 relative overflow-hidden">
+      <div class="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-gradient-to-br {{ color }} opacity-20 blur-2xl"></div>
+      <div class="text-xs text-slate-500 uppercase tracking-widest">{{ label }}</div>
+      <div class="display text-3xl font-extrabold mt-1">{{ value }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- DEVICE CONTROL -->
+<div class="glass rounded-2xl p-6 mb-8">
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <div>
+      <h2 class="display font-bold text-lg">Device Control</h2>
+      <p class="text-sm text-slate-500">Current status: <b>{{ device.current_status }}</b> · active: <b>{{ device.active }}</b></p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% for s in ['READY','WASHING','DONE','IDLE'] %}
+      <form method="post" action="{{ url_for('admin.device_force', status=s) }}">
+        <button class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-sm">Force {{ s }}</button>
+      </form>
+      {% endfor %}
+      <form method="post" action="{{ url_for('admin.device_reset') }}">
+        <button class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-sm">Reset</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- EFT VERIFICATION -->
+<div class="glass rounded-2xl p-6 mb-8" id="eft-queue">
+  <h2 class="display font-bold text-lg mb-3">EFT / Bank Transfer - Verification Queue</h2>
+  {% if pending_eft %}
+  <table class="w-full text-sm">
+    <thead class="text-left text-slate-500 border-b border-slate-200">
+      <tr><th class="py-2">#</th><th>Customer</th><th>Description</th><th>Total</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for o in pending_eft %}
+      <tr class="border-b border-slate-100">
+        <td class="py-3 font-mono text-xs">#{{ o.id }}</td>
+        <td>{{ o.user.email }}</td>
+        <td class="text-xs text-slate-600">{{ o.description }}</td>
+        <td class="font-semibold">R{{ '%.2f' % o.total_price }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.verify_eft', order_id=o.id) }}">
+            <button class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Verify EFT</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="text-slate-500 text-sm">Queue empty - all EFT payments are verified.</p>
+  {% endif %}
+</div>
+
+<div class="grid lg:grid-cols-2 gap-6">
+  <!-- ORDERS -->
+  <div class="glass rounded-2xl p-6">
+    <h2 class="display font-bold text-lg mb-3">All Orders</h2>
+    <div class="max-h-96 overflow-auto">
+    <table class="w-full text-sm">
+      <thead class="text-left text-slate-500 border-b sticky top-0 bg-white/80">
+        <tr><th class="py-2">#</th><th>User</th><th>Pay</th><th>Status</th><th>Total</th></tr>
+      </thead>
+      <tbody>
+      {% for o in orders %}
+        <tr class="border-b border-slate-100">
+          <td class="py-2 font-mono text-xs">#{{ o.id }}</td>
+          <td>{{ o.user.email }}</td>
+          <td class="text-xs">{{ o.payment_strategy }}</td>
+          <td>
+            <span class="px-2 py-1 rounded text-xs
+              {% if o.status=='DONE' %}bg-emerald-100 text-emerald-700
+              {% elif o.status=='WASHING' %}bg-amber-100 text-amber-700
+              {% elif o.status=='PAID' %}bg-indigo-100 text-indigo-700
+              {% else %}bg-slate-100 text-slate-600{% endif %}">{{ o.status }}</span>
+          </td>
+          <td class="font-semibold">R{{ '%.2f' % o.total_price }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- USERS -->
+  <div class="glass rounded-2xl p-6">
+    <h2 class="display font-bold text-lg mb-3">Users</h2>
+    <div class="max-h-96 overflow-auto">
+    <table class="w-full text-sm">
+      <thead class="text-left text-slate-500 border-b sticky top-0 bg-white/80">
+        <tr><th class="py-2">#</th><th>Name</th><th>Email</th><th>Plan</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for u in users %}
+        <tr class="border-b border-slate-100">
+          <td class="py-2 font-mono text-xs">{{ u.id }}</td>
+          <td>{{ u.name }}</td>
+          <td class="text-xs">{{ u.email }}</td>
+          <td class="text-xs">{{ u.subscription_status }}</td>
+         
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- EVENT LOG -->
+<div class="glass rounded-2xl p-6 mt-6">
+  <h2 class="display font-bold text-lg mb-3">Observer Event Tape</h2>
+  <div class="text-xs font-mono space-y-1 max-h-96 overflow-auto bg-slate-900/95 text-slate-100 rounded-xl p-4">
+    {% for ts, lvl, msg in events|reverse %}
+      <div><span class="text-slate-500">{{ ts }}</span>
+        <span class="{% if lvl=='ERROR' %}text-rose-400{% elif lvl=='WARN' %}text-amber-300{% else %}text-cyan-300{% endif %}">[{{ lvl }}]</span>
+        <span class="text-slate-100">{{ msg }}</span></div>
+    {% endfor %}
+  </div>
+</div>
+
+{% block scripts %}
+{{ super() }}
+
+<script>
+async function refreshEFTQueue() {
+  try {
+    const res = await fetch(window.location.href, {
+      headers: {
+        "X-Requested-With": "XMLHttpRequest"
+      }
+    });
+
+    if (!res.ok) return;
+
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+
+    const newQueue = doc.querySelector("#eft-queue");
+    const currentQueue = document.querySelector("#eft-queue");
+
+    if (newQueue && currentQueue) {
+      currentQueue.innerHTML = newQueue.innerHTML;
+    }
+
+  } catch (err) {
+    console.error("EFT queue refresh failed:", err);
+  }
+}
+
+// initial load
+refreshEFTQueue();
+
+// refresh every 1 second
+setInterval(refreshEFTQueue, 1000);
+</script>
+
+{% endblock %}
+
+{% endblock %}

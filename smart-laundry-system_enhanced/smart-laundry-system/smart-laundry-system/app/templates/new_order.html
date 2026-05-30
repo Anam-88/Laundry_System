@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- FULL PAGE WRAP (fix faint + spacing + background consistency) -->
+<div class="min-h-screen -mx-6 -my-10 px-6 py-10 bg-slate-950 relative overflow-hidden">
+
+  <!-- background glow (same system as dashboard/admin) -->
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.10),transparent_55%)]"></div>
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[900px] bg-cyan-500/10 blur-3xl rounded-full"></div>
+
+  <div class="relative z-10 max-w-3xl mx-auto">
+
+    <!-- CARD -->
+    <div class="glass rounded-2xl p-8 text-slate-100">
+
+      <h1 class="text-2xl font-bold mb-6 text-white">
+        New Laundry Order
+      </h1>
+
+      <form method="post" class="space-y-6">
+
+        <!-- SERVICE -->
+        <div>
+          <label class="font-semibold text-white">1. Service</label>
+
+          <div class="grid sm:grid-cols-2 gap-3 mt-3">
+            {% for s in services %}
+            <label class="border border-white/10 rounded-xl p-3 cursor-pointer hover:border-cyan-400 has-[:checked]:border-cyan-400 has-[:checked]:bg-white/5 transition">
+
+              <input type="radio" name="service" value="{{ s.code }}" required class="mr-2"/>
+
+              <div class="text-white font-medium">
+                {{ s.name }}
+              </div>
+
+              <div class="text-xs text-slate-300">
+                R{{ '%.2f' % s.base_price() }}
+              </div>
+
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- PACKAGE -->
+        <div>
+          <label class="font-semibold text-white">2. Package</label>
+
+          <div class="grid sm:grid-cols-3 gap-3 mt-3">
+            {% for p in packages %}
+            {% set b = p.bundle() %}
+
+            <label class="border border-white/10 rounded-xl p-3 cursor-pointer hover:border-cyan-400 has-[:checked]:border-cyan-400 has-[:checked]:bg-white/5 transition">
+
+              <input type="radio" name="package" value="{{ p.code }}" required class="mr-2"/>
+
+              <div class="text-white font-medium">
+                {{ b.name }}
+              </div>
+
+              <div class="text-xs text-slate-300 mt-1">
+                {{ b.detergent }} • {{ b.delivery }}
+              </div>
+
+              <div class="text-xs text-slate-300">
+                +R{{ '%.2f' % b.extra_cost }}
+              </div>
+
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- EXTRAS -->
+        <div>
+          <label class="font-semibold text-white">3. Extras (Decorators)</label>
+
+          <div class="grid sm:grid-cols-2 gap-2 mt-3">
+            {% for d in decorators %}
+            <label class="border border-white/10 rounded-lg p-2 cursor-pointer text-slate-200 hover:border-cyan-400 has-[:checked]:bg-white/5 has-[:checked]:border-cyan-400 transition">
+
+              <input type="checkbox" name="extras" value="{{ d.code }}" class="mr-2"/>
+
+              {{ d.label }}
+
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- OPTIONS -->
+        <div class="grid sm:grid-cols-2 gap-4">
+
+          <div>
+            <label class="font-semibold text-white">4. Discount</label>
+
+            <select name="discount"
+              class="w-full mt-2 px-3 py-2 bg-slate-900 border border-white/10 rounded-lg text-white focus:outline-none focus:border-cyan-400">
+
+              {% for d in discounts %}
+              <option value="{{ d.code }}">{{ d.label }}</option>
+              {% endfor %}
+
+            </select>
+          </div>
+
+          <div>
+            <label class="font-semibold text-white">5. Payment Method</label>
+
+            <select name="payment"
+              class="w-full mt-2 px-3 py-2 bg-slate-900 border border-white/10 rounded-lg text-white focus:outline-none focus:border-cyan-400">
+
+              {% for p in payments %}
+              <option value="{{ p.code }}">{{ p.label }}</option>
+              {% endfor %}
+
+            </select>
+          </div>
+
+        </div>
+
+        <!-- SUBMIT -->
+        <button class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 text-white font-semibold hover:opacity-95 transition">
+          Continue to Payment
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}
